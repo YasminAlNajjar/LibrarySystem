@@ -10,6 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import com.library.borrow_service.dto.BookOverdueEvent;
+import com.library.borrow_service.producer.BookOverdueProducer;
+import java.util.UUID;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -20,6 +23,7 @@ public class BorrowServiceImpl implements BorrowService {
 
     private final BorrowRecordRepository borrowRecordRepository;
     private final RestTemplate restTemplate;
+    private final BookOverdueProducer bookOverdueProducer;
 
     @Value("${user.service.url}")
     private String userServiceUrl;
@@ -130,5 +134,32 @@ public class BorrowServiceImpl implements BorrowService {
                 .dueReturnDate(record.getDueReturnDate())
                 .returned(record.isReturned())
                 .build();
+    }
+
+    @Override
+    public void sendOverdueEvent(Long borrowId) {
+
+        BorrowRecord record = borrowRecordRepository.findById(borrowId)
+                .orElseThrow(() -> new RuntimeException("Borrow record not found"));
+
+        if (record.isReturned()) {
+            throw new RuntimeException("Book already returned");
+        }
+
+        if (!record.getDueReturnDate().isBefore(LocalDate.now())) {
+            throw new RuntimeException("Book is not overdue yet");
+        }
+
+        BookOverdueEvent event = BookOverdueEvent.builder()
+                .eventId(UUID.randomUUID().toString())
+                .eventType("BOOK_OVERDUE")
+                .borrowRecordId(record.getId())
+                .userId(record.getUserId())
+                .bookId(record.getBookId())
+                .dueReturnDate(record.getDueReturnDate())
+                .eventDate(LocalDate.now())
+                .build();
+
+        bookOverdueProducer.sendBookOverdueEvent(event);
     }
 }

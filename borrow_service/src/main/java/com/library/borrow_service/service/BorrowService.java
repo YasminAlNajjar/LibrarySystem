@@ -15,4 +15,5 @@ public interface BorrowService {
     BorrowResponse getBorrowRecordById(Long id);
 
     List<BorrowResponse> getBorrowingsByUser(Long userId);
-}
+
+    void sendOverdueEvent(Long borrowId);}

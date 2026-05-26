@@ -38,4 +38,10 @@ public class BorrowController {
     public List<BorrowResponse> getBorrowingsByUser(@PathVariable Long userId) {
         return borrowService.getBorrowingsByUser(userId);
     }
+
+    @PostMapping("/{id}/overdue-event")
+    @ResponseStatus(HttpStatus.OK)
+    public void sendOverdueEvent(@PathVariable Long id) {
+        borrowService.sendOverdueEvent(id);
+    }
 }
