@@ -158,6 +158,7 @@ public class BorrowServiceImpl implements BorrowService {
                 .bookId(record.getBookId())
                 .dueReturnDate(record.getDueReturnDate())
                 .eventDate(LocalDate.now())
+                .warningCount(record.getWarningCount() + 1)
                 .build();
 
         bookOverdueProducer.sendBookOverdueEvent(event);

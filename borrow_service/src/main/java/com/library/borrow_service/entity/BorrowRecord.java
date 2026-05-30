@@ -1,6 +1,5 @@
 package com.library.borrow_service.entity;
 
-
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -33,4 +32,9 @@ public class BorrowRecord {
 
     @Column(nullable = false)
     private boolean returned;
+
+    @Column(nullable = false)
+    private int warningCount;
+
+    private LocalDate lastWarningDate;
 }

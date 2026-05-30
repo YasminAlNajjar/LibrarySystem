@@ -18,4 +18,6 @@ public class BookOverdueEvent {
     private Long bookId;
     private LocalDate dueReturnDate;
     private LocalDate eventDate;
+
+    private int warningCount;
 }

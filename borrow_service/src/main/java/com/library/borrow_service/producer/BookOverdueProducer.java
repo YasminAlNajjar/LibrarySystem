@@ -22,15 +22,16 @@ public class BookOverdueProducer {
                 + "\"userId\":" + event.getUserId() + ","
                 + "\"bookId\":" + event.getBookId() + ","
                 + "\"dueReturnDate\":\"" + event.getDueReturnDate() + "\","
-                + "\"eventDate\":\"" + event.getEventDate() + "\""
+                + "\"eventDate\":\"" + event.getEventDate() + "\","
+                + "\"warningCount\":" + event.getWarningCount()
                 + "}";
 
 
         kafkaTemplate.send(TOPIC, message);
 
-        System.out.println("DEBUG borrowRecordId = " + event.getBorrowRecordId());
-        System.out.println("DEBUG userId = " + event.getUserId());
-        System.out.println("DEBUG bookId = " + event.getBookId());
+        //System.out.println("DEBUG borrowRecordId = " + event.getBorrowRecordId());
+        //System.out.println("DEBUG userId = " + event.getUserId());
+        //System.out.println("DEBUG bookId = " + event.getBookId());
 
         System.out.println("New Book overdue event sent: " + message);
     }

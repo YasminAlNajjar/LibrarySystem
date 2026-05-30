@@ -26,13 +26,12 @@ public class BookOverdueConsumer {
         Long userId = extractLong(message, "userId");
         Long bookId = extractLong(message, "bookId");
 
-        int previousWarnings = notificationRepository.countByBorrowRecordId(borrowRecordId);
-        int newWarningCount = previousWarnings + 1;
+        int warningCount = extractInt(message, "warningCount");
 
         String status;
         String notificationMessage;
 
-        if (newWarningCount >= 3) {
+        if (warningCount >= 3) {
             status = "MAX_WARNINGS_REACHED";
             notificationMessage = "Maximum warnings reached. Please return the book immediately.";
         } else {
@@ -44,7 +43,7 @@ public class BookOverdueConsumer {
                 .borrowRecordId(borrowRecordId)
                 .userId(userId)
                 .bookId(bookId)
-                .warningCount(newWarningCount)
+                .warningCount(warningCount)
                 .notificationDate(LocalDate.now())
                 .message(notificationMessage)
                 .status(status)
@@ -53,7 +52,7 @@ public class BookOverdueConsumer {
         notificationRepository.save(notification);
 
         System.out.println("Notification saved successfully.");
-        System.out.println("Warning count: " + newWarningCount);
+        System.out.println("Warning count: " + warningCount);
         System.out.println("Status: " + status);
     }
 
@@ -76,5 +75,28 @@ public class BookOverdueConsumer {
         }
 
         return Long.parseLong(json.substring(start, end).trim());
+    }
+
+    private int extractInt(String json, String field) {
+
+        String search = "\"" + field + "\":";
+
+        int start = json.indexOf(search);
+
+        if (start == -1) {
+            return 0;
+        }
+
+        start += search.length();
+
+        int end = json.indexOf(",", start);
+
+        if (end == -1) {
+            end = json.indexOf("}", start);
+        }
+
+        return Integer.parseInt(
+                json.substring(start, end).trim()
+        );
     }
 }
